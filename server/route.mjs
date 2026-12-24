@@ -67,8 +67,27 @@ export async function handle({ method, query, body, env, origin }, api = clothsy
 }
 
 // Adapter for Node (req, res): Vercel functions and the Vite dev server.
+// A simple per-visitor limit kept in memory, so one person cannot use up the try-on credits.
+// Each server copy counts on its own: the credit balance is the real limit.
+export function makeLimiter(max, windowMs = 10 * 60 * 1000) {
+  const seen = new Map();
+  return (who, now = Date.now()) => {
+    for (const [k, t] of seen) if (now - t[t.length - 1] >= windowMs) seen.delete(k);
+    const times = (seen.get(who) ?? []).filter((t) => now - t < windowMs);
+    if (times.length >= max) return false;
+    seen.set(who, [...times, now]);
+    return true;
+  };
+}
+const allowed = makeLimiter(6);
+
 export async function nodeHandler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (req.method === 'POST' && process.env.VERCEL && !allowed(req.headers['x-real-ip'] ?? 'unknown')) {
+    res.statusCode = 429;
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify({ code: 'TOO_MANY', error: 'Too many try-ons from this network. Try again in ten minutes.' }));
+  }
   let body = null;
   if (req.method === 'POST') {
     if (Buffer.isBuffer(req.body)) body = req.body;
