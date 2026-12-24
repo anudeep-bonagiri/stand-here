@@ -14,7 +14,7 @@ Stand Here is the photo step in front of a Clothsy try-on. Clothsy is the AI try
 ## What does not run yet
 
 - No try-on has been made. There is no Clothsy key on the server yet, so the screen says "not connected" and sends nothing.
-- The shop has no garment photos yet.
+- The shop has three pieces. The photos are CC0, from the Smithsonian National Museum of African American History and Culture. Links are in `src/garments.js`.
 - The camera screen has not been run on a phone yet.
 - The gate limits are starting values. They have not been tested against Clothsy results.
 - The proof sheet on the page is empty. Its ten pairs are in `src/proof.js` and every frame says "not shot yet" until a real run fills it.

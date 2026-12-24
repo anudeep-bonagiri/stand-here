@@ -37,10 +37,10 @@ test('an unknown garment is refused', async () => {
   assert.deepEqual([r.status, r.json.code], [400, 'UNKNOWN_GARMENT']);
 });
 
-test('a garment with no photo yet says so', async () => {
-  const noPhoto = GARMENTS.find((g) => !g.file);
-  if (!noPhoto) return;
-  const r = await post({ garment: noPhoto.id });
+test('a garment with no photo yet says so', async (t) => {
+  GARMENTS.push({ id: 'no-photo', title: 'No photo', kind: 'top', file: null });
+  t.after(() => GARMENTS.pop());
+  const r = await post({ garment: 'no-photo' });
   assert.deepEqual([r.status, r.json.code], [503, 'NO_GARMENT_PHOTO']);
 });
 

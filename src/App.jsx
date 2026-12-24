@@ -253,7 +253,7 @@ export default function App() {
           <label className="consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>I am an adult, this is me, and I agree to my photo being sent to Clothsy to make a try-on picture.
-              <small>Clothsy is the AI try-on service that makes the picture.</small></span>
+              <small>Clothsy is the AI try-on service that makes the picture. It keeps your photo and the result for 90 days and may use them to train its AI.</small></span>
           </label>
           <button type="button" className="go" disabled={!consent || phase === 'loading'} onClick={start}
             title={consent ? undefined : 'Tick the box to start'}>
@@ -304,6 +304,8 @@ export default function App() {
           <ul>
             <li><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer">MediaPipe PoseLandmarker</a> finds the body points in the browser.</li>
             <li><a href="https://clothsyai.fabricvton.com/docs/api/" target="_blank" rel="noopener noreferrer">Clothsy try-on API</a> makes the picture.</li>
+            <li>The clothes are museum pieces, free to reuse (CC0), from the Smithsonian National Museum of African American History and Culture:{' '}
+              {GARMENTS.map((g, i) => <span key={g.id}>{i > 0 && ', '}<a href={g.page} target="_blank" rel="noopener noreferrer">{g.title.toLowerCase()}</a></span>)}.</li>
           </ul>
           <p>Type is Archivo and DM Mono. The drawings are our own.</p>
           <p>The page is light only, on purpose. Neutral grey is the fair ground for judging the colour of a try-on, so there is no dark theme.</p>
