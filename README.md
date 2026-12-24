@@ -8,7 +8,7 @@ Stand Here is the photo step in front of a Clothsy AI try-on. Track: Try-On Comm
 
 - The gate. Plain code in `src/gate/checks.js` reads pose points and camera pixels and decides: exactly one person, the body area this garment covers is in frame, arms clear of the torso, light even. It returns one instruction at a time, such as "Uncross your arms".
 - The auto shutter. It fires once the gate has stayed green for 0.9 seconds.
-- One screen. Pick a piece, tick consent, start the camera. The outline is red with the instruction, turns green, and the photo is taken by itself and shrunk to 1600 px on the device.
+- One screen. Pick a piece, tick consent, start the camera. The outline is dashed black with the instruction, turns solid green, and the photo is taken by itself and shrunk to 1600 px on the device. Before the camera starts, a line figure acts out the first instruction and the same gate code reads the drawing.
 - A server route, `/api/tryon`, that uploads the photo to Clothsy, starts the try-on and polls it. The key stays on the server.
 
 ## What does not run yet
@@ -17,7 +17,8 @@ Stand Here is the photo step in front of a Clothsy AI try-on. Track: Try-On Comm
 - The shop has no garment photos yet.
 - The camera screen has not been run on a phone yet.
 - The gate limits are starting values. They have not been tested against Clothsy results.
-- No proof board, no copy of results to storage, no background try-ons.
+- The proof sheet on the page is empty. Its ten pairs are in `src/proof.js` and every frame says "not shot yet" until a real run fills it.
+- No copy of results to storage, no background try-ons.
 
 ## Run it
 
