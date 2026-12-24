@@ -107,6 +107,15 @@ function actFor(gate) {
   return 'light';
 }
 
+// One plain line under the instruction, so nobody takes the drawing for a live error.
+function exampleNote(read) {
+  if (!read) return 'Example: what you see before the photo is taken.';
+  if (read.ok) return 'Example: what you see when the pose is right.';
+  if (read.failed === 'arms') return 'Example: what you see when your arms are crossed.';
+  if (read.failed === 'frame') return 'Example: what you see when part of you is out of frame.';
+  return 'Example: what you see before the photo is taken.';
+}
+
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // `gate` is the live gate result once the camera is on. Without it the
@@ -141,9 +150,9 @@ export default function StandIn({ kind, gate, live = false }) {
   const tapeScale = act === 'frame' ? p.s : 1;
 
   return (
-    <div className={`standin ${live ? 'corner' : 'big'} ${ok ? 'pass' : ''}`}>
+    <div className={`standin ${live ? 'corner' : 'big'} act-${act} ${ok ? 'pass' : ''}`}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={rehearsing ? `A line figure on a tape mark. The gate says: ${view.read?.say}` : 'A line figure acting out the instruction'}>
+        aria-label={rehearsing ? `A line figure on a tape mark. Example of the pose check saying: ${view.read?.say}` : 'A line figure acting out the instruction'}>
         <path className="crop" d={`M4 30 V4 H30 M${W - 30} 4 H${W - 4} V30 M${W - 4} ${H - 30} V${H - 4} H${W - 30} M30 ${H - 4} H4 V${H - 30}`} />
         {act === 'light' && <path className="window" d="M214 14 L290 4 M214 60 L290 76 M214 14 V60 M290 4 V76 M252 9 V68" />}
         <Tape s={tapeScale} />
@@ -153,7 +162,7 @@ export default function StandIn({ kind, gate, live = false }) {
       {rehearsing && (
         <div className="cue">
           <p className="cue-say">{view.read?.say}</p>
-          <p className="cue-note">{view.held ? 'Green for 0.9 seconds. The shutter fires here.' : 'The real gate, reading this drawing.'}</p>
+          <p className="cue-note">{view.held ? 'Green for 0.9 seconds. The camera takes the photo here.' : exampleNote(view.read)}</p>
         </div>
       )}
     </div>

@@ -169,8 +169,8 @@ export default function App() {
   // The headline becomes the measured pass rate only when all ten pairs are scored.
   const proof = tally(PAIRS);
   const headline = proof.complete
-    ? `${proof.gated.pass} of ${proof.total} try-ons pass with the gate. ${proof.ungated.pass} without.`
-    : 'The camera says no before the try-on does.';
+    ? `${proof.gated.pass} of ${proof.total} try-ons pass with the pose check. ${proof.ungated.pass} without.`
+    : 'We check your pose before you waste a try-on.';
 
   const shop = (
     <div className="shop" role="group" aria-label="Pick a piece">
@@ -252,11 +252,12 @@ export default function App() {
           {shop}
           <label className="consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            <span>I am an adult, this is me, and I agree to my photo being sent to Clothsy AI to make a try-on picture.</span>
+            <span>I am an adult, this is me, and I agree to my photo being sent to Clothsy to make a try-on picture.
+              <small>Clothsy is the AI try-on service that makes the picture.</small></span>
           </label>
           <button type="button" className="go" disabled={!consent || phase === 'loading'} onClick={start}
             title={consent ? undefined : 'Tick the box to start'}>
-            {phase === 'loading' ? 'Starting the camera' : 'Start camera'}
+            {phase === 'loading' ? 'Starting the camera' : consent ? 'Start camera' : 'Tick the box to start'}
           </button>
           {error && <p className="err" role="alert"><Mark ok={false} />{error}</p>}
         </section>
@@ -288,6 +289,8 @@ export default function App() {
             alone, arms clear, in even light. It waits for {LIMITS.holdMs / 1000} seconds of green first.</p>
           <p>The checks run on this device. The photo is shrunk to 1600 pixels on the long side before it is sent.
             The Clothsy key stays on the server.</p>
+          <p>The figure at the top of the page is a drawing, not a person. The same check code reads it, so the words
+            beside it are what the camera would say.</p>
           <p>The check limits are starting values. They have not been tested against Clothsy results yet.</p>
         </details>
         <details>
@@ -300,9 +303,10 @@ export default function App() {
           <summary>What it is built on</summary>
           <ul>
             <li><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer">MediaPipe PoseLandmarker</a> finds the body points in the browser.</li>
-            <li><a href="https://clothsyai.fabricvton.com/docs/api/" target="_blank" rel="noopener noreferrer">Clothsy AI try-on API</a> makes the picture.</li>
+            <li><a href="https://clothsyai.fabricvton.com/docs/api/" target="_blank" rel="noopener noreferrer">Clothsy try-on API</a> makes the picture.</li>
           </ul>
           <p>Type is Archivo and DM Mono. The drawings are our own.</p>
+          <p>The page is light only, on purpose. Neutral grey is the fair ground for judging the colour of a try-on, so there is no dark theme.</p>
         </details>
       </footer>
     </main>

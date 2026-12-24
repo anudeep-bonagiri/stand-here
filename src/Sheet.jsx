@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAIRS, MARKS, COLD_BASELINE_SECS, tally } from './proof.js';
 
-// The contact sheet. One black strip, two rows: without the gate above,
-// with the gate below, the same person and garment in each column.
+// The contact sheet. One black strip, two rows: without the pose check above,
+// with it below, the same person and garment in each column.
 // Every frame, mark and count is read from src/proof.js. Empty stays empty.
 
 const two = (n) => String(n).padStart(2, '0');
@@ -121,10 +121,15 @@ export default function Sheet({ shot, tryon }) {
 
       <div className="sheet-body">
         <div className="legend">
-          <dl>
-            <div><dt>Without the gate</dt><dd>{rowWords(t.ungated, t.total)}</dd></div>
-            <div><dt>With the gate</dt><dd>{rowWords(t.gated, t.total)}</dd></div>
-          </dl>
+          <p className="sheet-what">Ten people and garments, each tried on twice: once from any photo, once from a photo
+            the pose check let through. Every frame stays on the sheet and is marked by hand.
+            {t.shot === 0 && ' None are shot yet, so there is no pass rate to show.'}</p>
+          {t.shot > 0 && (
+            <dl>
+              <div><dt>Without the pose check</dt><dd>{rowWords(t.ungated, t.total)}</dd></div>
+              <div><dt>With the pose check</dt><dd>{rowWords(t.gated, t.total)}</dd></div>
+            </dl>
+          )}
           <p className="key">
             Four boxes under each frame: {MARKS.join(', ').toLowerCase()}.
             <span><Mark ok /> pass</span><span><Mark ok={false} /> fail</span>
@@ -133,7 +138,11 @@ export default function Sheet({ shot, tryon }) {
 
         <div className="reel">
           <div className="under" aria-live="polite">
-            <p className="under-n"><span className="num">{two(at + 1)}</span></p>
+            <p className="under-n">
+              <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Pair before">&larr;</button>
+              <span className="num">{two(at + 1)}</span>
+              <button type="button" onClick={() => go(at + 1)} disabled={at === count - 1} aria-label="Next pair">&rarr;</button>
+            </p>
             {mine ? (
               <p className="under-words">
                 Your frame.{' '}
@@ -144,12 +153,13 @@ export default function Sheet({ shot, tryon }) {
                   : `Shutter to picture in ${tryon.secs.toFixed(1)} seconds.`}
               </p>
             ) : pair.ungated || pair.gated ? (
-              <div className="under-pair">{big(pair.ungated, 'Without the gate')}{big(pair.gated, 'With the gate')}</div>
+              <div className="under-pair">{big(pair.ungated, 'Without the pose check')}{big(pair.gated, 'With the pose check')}</div>
             ) : (
-              <p className="under-words">Pair {pair.n} is not shot yet. Same person and garment, without the gate and with it.</p>
+              <p className="under-words">Pair {pair.n} of {PAIRS.length} is not shot yet. Slide the strip to see the others.</p>
             )}
           </div>
 
+          <p className="rows">Top row: no pose check. Bottom row: pose check.</p>
           <div className="strip-wrap">
             <div className="strip" ref={strip} tabIndex={0} role="group" onScroll={onScroll} onKeyDown={onKey}
               aria-label="Contact sheet. Use the left and right arrow keys to move the loupe.">
@@ -157,15 +167,15 @@ export default function Sheet({ shot, tryon }) {
                 {PAIRS.map((p) => (
                   <div className="col" key={p.n}>
                     <p className="edge n">{two(p.n)}</p>
-                    <Frame shot={p.ungated} label={`Pair ${p.n} without the gate`} />
-                    <Frame shot={p.gated} label={`Pair ${p.n} with the gate`} />
+                    <Frame shot={p.ungated} label={`Pair ${p.n} without the pose check`} />
+                    <Frame shot={p.gated} label={`Pair ${p.n} with the pose check`} />
                   </div>
                 ))}
                 {shot && (
                   <div className="col mine" key={shot.url}>
                     <p className="edge n">{two(PAIRS.length + 1)}</p>
                     <div className="cell">
-                      <div className="frame empty"><span>gate was on</span></div>
+                      <div className="frame empty"><span>pose check was on</span></div>
                       <p className="edge">{'\u00a0'}</p>
                       <Boxes marks={null} />
                     </div>
@@ -175,7 +185,6 @@ export default function Sheet({ shot, tryon }) {
               </div>
             </div>
             <i className="loupe" aria-hidden="true" />
-            <p className="rows" aria-hidden="true"><span>No gate</span><span>Gate</span></p>
           </div>
         </div>
       </div>
