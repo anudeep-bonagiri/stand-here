@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stand Here pose spike (still photos, no camera)</title>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+import { runGate, measureLight, LM } from '/src/gate/checks.js';
+
+const out = { steps: [] };
+const send = () => fetch('/result', { method: 'POST', body: JSON.stringify(out) });
+try {
+  const t0 = performance.now();
+  const files = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+  const landmarker = await PoseLandmarker.createFromOptions(files, {
+    baseOptions: {
+      modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+      delegate: 'CPU',
+    },
+    runningMode: 'VIDEO',
+    numPoses: 2,
+  });
+  out.loadMs = Math.round(performance.now() - t0);
+
+  const load = (src) => new Promise((ok, bad) => {
+    const img = new Image(); img.onload = () => ok(img); img.onerror = () => bad(new Error('image failed: ' + src)); img.src = src;
+  });
+  const canvasOf = (img, copies = 1) => {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth * copies; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    for (let i = 0; i < copies; i++) ctx.drawImage(img, i * img.naturalWidth, 0);
+    return c;
+  };
+  let ts = 0;
+  const detect = (canvas, frames) => {
+    const times = []; let res;
+    for (let i = 0; i < frames; i++) {
+      const t = performance.now();
+      res = landmarker.detectForVideo(canvas, (ts += 33));
+      times.push(performance.now() - t);
+    }
+    times.sort((a, b) => a - b);
+    return { res, medianMs: times[Math.floor(times.length / 2)] };
+  };
+  const report = (name, canvas, frames = 30) => {
+    const { res, medianMs } = detect(canvas, frames);
+    const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    const light = measureLight(px.data, canvas.width, canvas.height);
+    const step = { name, size: `${canvas.width}x${canvas.height}`, poses: res.landmarks.length, medianMs: +medianMs.toFixed(1), light: Math.round(light.mean) };
+    if (res.landmarks[0]) {
+      const p = res.landmarks[0];
+      step.visibility = Object.fromEntries(['leftWrist', 'rightWrist', 'leftHip', 'rightHip', 'leftAnkle', 'rightAnkle']
+        .map((k) => [k, +(p[LM[k]].visibility ?? 0).toFixed(2)]));
+    }
+    for (const kind of ['top', 'long']) {
+      const g = runGate({ poses: res.landmarks, light, kind });
+      step[`gate_${kind}`] = g.ok ? 'green' : `red: ${g.say}`;
+    }
+    out.steps.push(step);
+  };
+
+  const person = await load('/img/person.jpg');
+  const noPerson = await load('/img/noperson.jpg');
+  report('one person (MediaPipe test photo)', canvasOf(person));
+  report('same photo twice, side by side', canvasOf(person, 2));
+  report('no person (photo of food)', canvasOf(noPerson), 5);
+  out.ok = true;
+} catch (e) {
+  out.ok = false; out.error = String(e?.message ?? e);
+}
+await send();
+</script>
