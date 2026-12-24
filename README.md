@@ -2,7 +2,7 @@
 
 For online shoppers: a camera that takes your try-on photo only when it will work, then shows it faster.
 
-Stand Here is the photo step in front of a Clothsy AI try-on. Track: Try-On Commerce.
+Stand Here is the photo step in front of a Clothsy try-on. Clothsy is the AI try-on service that makes the picture. Track: Try-On Commerce.
 
 ## What runs today
 
