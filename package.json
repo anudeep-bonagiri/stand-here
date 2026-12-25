@@ -8,7 +8,11 @@
     "build": "vite build",
     "test": "node --test \"test/*.test.js\"",
     "check:measure": "node checks/measure.mjs",
-    "check:kill": "node checks/kill-test.mjs"
+    "check:kill": "node checks/kill-test.mjs",
+    "check:people": "node checks/people.mjs",
+    "check:tryons": "node checks/tryons.mjs",
+    "check:score": "node checks/score.mjs",
+    "score": "node scripts/score.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

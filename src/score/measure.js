@@ -77,3 +77,22 @@ export function polygonMask(points, w, h) {
   }
   return out;
 }
+
+// What a piece of cloth looks like: its average colour, and the mix of colours in it.
+// The mix is counted around the average, so a warmer lamp shifts the colour score but not the print score.
+const BIN = 9, SIDE = 25, HALF = 12;
+export function swatch({ lab }, mask) {
+  const mean = [0, 0, 0]; let n = 0;
+  for (let i = 0; i < mask.length; i++) if (mask[i]) { n++; for (let k = 0; k < 3; k++) mean[k] += lab[i * 3 + k]; }
+  for (let k = 0; k < 3; k++) mean[k] /= n || 1;
+  const mix = new Map();
+  for (let i = 0; i < mask.length; i++) if (mask[i]) {
+    const p = [0, 1, 2].map((k) => Math.max(0, Math.min(SIDE - 1.001, (lab[i * 3 + k] - mean[k]) / BIN + HALF))), f = p.map(Math.floor);
+    for (let c = 0; c < 8; c++) { let w = 1, id = 0; for (let k = 0; k < 3; k++) { const up = (c >> k) & 1, t = p[k] - f[k]; w *= up ? t : 1 - t; id = id * SIDE + f[k] + up; } if (w) mix.set(id, (mix.get(id) ?? 0) + w / n); }
+  }
+  return { mean, mix, pixels: n };
+}
+export function compareCloth(a, b) {
+  let same = 0; for (const [id, v] of a.mix) same += Math.min(v, b.mix.get(id) ?? 0);
+  return { colour: de2000(a.mean, b.mean, 2), print: 100 * same };
+}
