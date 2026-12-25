@@ -44,6 +44,7 @@ What it got wrong:
 - The green trousers came out bluer seated.
 - One hand came back darker, with the yellow dress, standing.
 - Clothsy refused a second made-up adult, a man of about 57, six times in two poses with `IMAGE_REJECTED` and no reason. I did not retouch him or try again. So this is one person and one chair.
+- A third made-up adult, a woman of about 62 in a folding steel chair, is drawn and marked (`public/people/cora-seated.jpg`). Clothsy took the upload. No try-on has run on her: three pieces standing and seated cost 6 credits and 3 are left. Until that runs, nothing here shows the idea holds on a second person.
 
 How it measures:
 
