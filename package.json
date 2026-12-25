@@ -1,5 +1,5 @@
 {
-  "name": "stand-here",
+  "name": "have-a-seat",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,9 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test \"test/*.test.js\"",
-    "spike": "node spike/clothsy.mjs",
-    "spike:reach": "node spike/reach.mjs",
-    "spike:pose": "node spike/pose.mjs"
+    "check:measure": "node checks/measure.mjs",
+    "check:kill": "node checks/kill-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>score</title>
+<script type="module">
+import { FilesetResolver, ImageSegmenter, PoseLandmarker } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+import { labOf, changedMap, grow, share, polygonMask, de2000 } from '/src/score/measure.js';
+const H = 800, CLOTHES = 4, HAIR = 1, SKIN = 2, FACE = 3;
+const pic = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no picture at ' + src)); i.src = src; });
+const canvas = (i, w, h, smooth = true) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.imageSmoothingEnabled = smooth; x.drawImage(i, 0, 0, w, h); return c; };
+const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height);
+
+// Planted damage, to prove the measure can fail a bad picture and pass a good one.
+const plant = {
+  none: async (c) => c,
+  'saved again as a JPEG': async (c) => canvas(await createImageBitmap(await c.convertToBlob({ type: 'image/jpeg', quality: 0.7 })), c.width, c.height),
+  'moved one pixel': async (c) => { const o = new OffscreenCanvas(c.width, c.height), x = o.getContext('2d'); x.drawImage(c, 0, 0); x.drawImage(c, 1, 1); return o; },
+  'a little brighter': async (c) => { const o = new OffscreenCanvas(c.width, c.height), x = o.getContext('2d'); x.filter = 'brightness(1.06)'; x.drawImage(c, 0, 0); return o; },
+  'wheel smeared': async (c, at) => patch(c, at.wheel, 'blur(9px)'),
+  'wheel redrawn turned': async (c, at) => { const o = new OffscreenCanvas(c.width, c.height), x = o.getContext('2d'); x.drawImage(c, 0, 0); clip(x, at.wheel, c); const [cx, cy] = mid(at.wheel, c); x.translate(cx, cy); x.rotate(0.35); x.translate(-cx, -cy); x.drawImage(c, 0, 0); return o; },
+  'hands smeared': async (c, at) => { let o = c; for (const p of at.hands) o = await patch(o, p, 'blur(8px)'); return o; },
+};
+const mid = (p, c) => [p.reduce((s, q) => s + q[0], 0) / p.length * c.width, p.reduce((s, q) => s + q[1], 0) / p.length * c.height];
+const clip = (x, p, c) => { x.beginPath(); p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * c.width, b * c.height)); x.closePath(); x.clip(); };
+const patch = async (c, p, filter) => { const o = new OffscreenCanvas(c.width, c.height), x = o.getContext('2d'); x.drawImage(c, 0, 0); clip(x, p, c); x.filter = filter; x.drawImage(c, 0, 0); return o; };
+
+let seg, pose;
+const classes = (c) => { const r = seg.segment(c), m = r.categoryMask, a = m.getAsUint8Array(), w = m.width, h = m.height, out = new Uint8Array(c.width * c.height);
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) out[y * c.width + x] = a[Math.min(h - 1, Math.floor((y + 0.5) * h / c.height)) * w + Math.min(w - 1, Math.floor((x + 0.5) * w / c.width))];
+  r.close(); return out; };
+const only = (a, f) => Uint8Array.from(a, (v, i) => (f(v, i) ? 1 : 0));
+
+async function one(item) {
+  const bi = await pic('/' + item.before), ai = await pic('/' + (item.after ?? item.before));
+  const w = Math.round(H * bi.width / bi.height), sameShape = Math.abs(ai.width / ai.height - bi.width / bi.height) < 0.01;
+  const bc = canvas(bi, w, H), ac = await (plant[item.plant ?? 'none'])(canvas(ai, w, H), item.at ?? {});
+  const B = labOf(pixels(bc)), A = labOf(pixels(ac)), kb = classes(bc), ka = classes(ac);
+  const people = pose.detect(bc).landmarks, peopleAfter = pose.detect(ac).landmarks, p = people[0];
+  const cloth = grow(only(kb, (v, i) => v === CLOTHES || ka[i] === CLOTHES), w, H, 4);
+  const changed = changedMap(B, A), free = (m) => only(m, (v, i) => v && !cloth[i]);
+  const out = { id: item.id, plant: item.plant, size: [ai.width, ai.height], sameShape, people: people.length, peopleAfter: peopleAfter.length };
+  out.rest = share(changed, only(cloth, (v) => !v));
+  out.face = share(changed, free(only(kb, (v) => v === FACE || v === HAIR)));
+  const handAt = (q) => [[15, 17, 19, 21], [16, 18, 20, 22]].map((ids) => { const [wr, pk, ix] = ids.map((n) => [q[n].x * w, q[n].y * H]); return { x: (wr[0] + pk[0] + ix[0]) / 3, y: (wr[1] + pk[1] + ix[1]) / 3, r: 1.5 * Math.hypot(wr[0] - ix[0], wr[1] - ix[1]) }; });
+  if (p) { const hs = handAt(p); out.hands = share(changed, free(only(kb, (v, i) => v === SKIN && hs.some((q) => Math.hypot(i % w - q.x, Math.floor(i / w) - q.y) < q.r)))); }
+  if (item.chair) {
+    const area = polygonMask(item.chair, w, H), solid = new Uint8Array(w * H);
+    // The wall and floor are plain, so a row's own colour outside the marked area tells chair from backdrop.
+    for (let y = 0; y < H; y++) { const row = []; for (let x = 0; x < w * 0.12; x++) row.push(x, w - 1 - x); const med = [0, 1, 2].map((k) => { const s = row.map((x) => B.lab[(y * w + x) * 3 + k]).sort((a, b) => a - b); return s[s.length >> 1]; });
+      for (let x = 0; x < w; x++) { const i = y * w + x; if (area[i] && kb[i] !== SKIN && de2000(med, [B.lab[i * 3], B.lab[i * 3 + 1], B.lab[i * 3 + 2]]) > 18) solid[i] = 1; } }
+    out.chair = share(changed, free(grow(solid, w, H, 1)));
+    if (item.look) item._solid = free(grow(solid, w, H, 1));
+  }
+  if (item.look) { const c = canvas(ac, w, H), x = c.getContext('2d'), d = x.getImageData(0, 0, w, H);
+    for (let i = 0; i < w * H; i++) { const t = changed[i] && !cloth[i] ? [255, 0, 0] : cloth[i] ? [0, 90, 255] : item._solid?.[i] ? [0, 200, 0] : null; if (t) for (let k = 0; k < 3; k++) d.data[i * 4 + k] = 0.45 * d.data[i * 4 + k] + 0.55 * t[k]; }
+    x.putImageData(d, 0, 0); const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 })).arrayBuffer()); let s = ''; for (const v of b) s += String.fromCharCode(v); out.picture = btoa(s); }
+  return out;
+}
+try {
+  const fs = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+  seg = await ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/segment.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false });
+  pose = await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/pose.task', delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 3 });
+  const out = []; for (const item of await (await fetch('/job')).json()) out.push(await one(item));
+  await fetch('/result', { method: 'POST', body: JSON.stringify({ ok: true, out }) });
+} catch (e) { await fetch('/result', { method: 'POST', body: JSON.stringify({ ok: false, error: String(e?.stack ?? e) }) }); }
+</script>

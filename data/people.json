@@ -1,0 +1,30 @@
+[
+ {
+  "id": "ada-standing",
+  "file": "public/people/ada-standing.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 4101,
+  "from": null,
+  "prompt": "Full length photograph of an invented woman aged about 48, medium brown skin, short natural hair going grey, small calm smile, average build. She stands facing the camera, weight on both feet, arms relaxed and slightly away from her sides. She wears a plain fitted light grey crew neck T-shirt with short sleeves, plain straight navy trousers to the ankle and plain white flat shoes. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 13.443,
+  "usd": 0.101,
+  "at": "2026-12-25T01:41:34.497Z",
+  "kept": true,
+  "why": "one adult, plainly clothed, hands and chair whole",
+  "saved_as": "1600 px high JPEG"
+ },
+ {
+  "id": "ada-seated",
+  "file": "public/people/ada-seated.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 4102,
+  "from": "ada-standing",
+  "prompt": "The same woman, same face, same hair, same clothes, same shoes, same room and light. Now she sits upright and at ease in her own modern manual wheelchair: slim matte black rigid frame, two large rear wheels with thin spokes and push rims, two small front wheels, a low backrest, one footplate with both shoes resting on it. The chair is turned slightly to the side, about 25 degrees, so both large wheels can be seen, and she looks at the camera. Her hands rest on her thighs, apart from each other. The camera is level with her chest. The whole chair and the whole person are inside the frame. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 12.983,
+  "usd": 0.101,
+  "at": "2026-12-25T01:41:52.292Z",
+  "kept": true,
+  "why": "one adult, plainly clothed, hands and chair whole",
+  "saved_as": "1600 px high JPEG"
+ }
+]
