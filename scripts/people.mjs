@@ -2,6 +2,7 @@
 //   node --env-file=.env.local scripts/people.mjs <id>
 // Every try is written to data/people.json with its prompt, seed, model and price, thrown-away ones too.
 // A picture that is already on disk is never made again.
+import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 
 const MODEL = 'gemini-3.1-flash-image';
@@ -42,8 +43,9 @@ async function make(id) {
   const img = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData)?.inlineData;
   if (!img) throw new Error(`No picture came back: ${j.candidates?.[0]?.finishReason ?? JSON.stringify(j.promptFeedback)}`);
   await mkdir('public/people', { recursive: true });
-  const raw = `public/people/${id}.${img.mimeType.includes('png') ? 'png' : 'jpg'}`;
+  const raw = `public/people/${id}.jpg`;
   await writeFile(raw, Buffer.from(img.data, 'base64'));
+  execFileSync('sips', ['-Z', '1600', '-s', 'format', 'jpeg', '-s', 'formatOptions', '90', raw, '--out', raw]); // 1600 px high, the size Clothsy advises
   const log = await readFile(LOG, 'utf8').then(JSON.parse, () => []);
   log.push({ id, file: raw, model: MODEL, seed: p.seed, from: p.from ?? null, prompt: p.prompt, seconds: (Date.now() - t0) / 1000, usd: PRICE, at: new Date().toISOString(), kept: null, why: null });
   await writeFile(LOG, JSON.stringify(log, null, 1));

@@ -1,5 +1,5 @@
 // The chair in each seated picture, marked by hand once: corners as shares of the picture's width and height.
-const px = (list) => list.map(([x, y]) => [x / 1652, y / 2213]);
+const px = (list) => list.map(([x, y]) => [+(x / 1652).toFixed(4), +(y / 2213).toFixed(4)]);
 export const CHAIRS = {
   'ada-seated': {
     chair: px([[1115, 885], [1220, 885], [1220, 960], [1180, 1160], [1270, 1230], [1350, 1450], [1345, 1700], [1260, 1870], [1130, 1950], [965, 1960], [960, 2055], [815, 2055], [800, 1930], [640, 1965], [430, 1945], [330, 1960], [325, 1750], [360, 1380], [600, 1360], [960, 1150], [1080, 1050]]),

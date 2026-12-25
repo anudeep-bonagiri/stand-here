@@ -26,5 +26,33 @@
   "kept": true,
   "why": "one adult, plainly clothed, hands and chair whole",
   "saved_as": "1600 px high JPEG"
+ },
+ {
+  "id": "ben-standing",
+  "file": "public/people/ben-standing.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 5201,
+  "from": null,
+  "prompt": "Full length photograph of an invented man aged about 57, light olive skin with lines around the eyes, short grey hair, short trimmed grey beard, calm friendly look, solid build. He stands facing the camera, weight on both feet, arms relaxed and slightly away from his sides. He wears a plain white crew neck T-shirt with short sleeves, plain straight charcoal trousers to the ankle and plain black flat shoes. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 13.444,
+  "usd": 0.101,
+  "at": "2026-12-25T01:48:11.788Z",
+  "kept": false,
+  "why": "Thrown away. The picture looked right, but Clothsy refused it in both poses, with three garments (IMAGE_REJECTED, no reason given). Not retouched and not sent again.",
+  "saved_as": "1600 px high JPEG"
+ },
+ {
+  "id": "ben-seated",
+  "file": "public/people/ben-seated.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 5202,
+  "from": "ben-standing",
+  "prompt": "The same man, same face, same hair and beard, same clothes, same shoes, same room and light. Now he sits upright and at ease in his own modern manual wheelchair: slim dark blue rigid frame, two large rear wheels with thin spokes and push rims, two small front wheels, a low backrest, one footplate with both shoes resting on it. The chair is turned slightly to the side, about 25 degrees, so both large wheels can be seen, and he looks at the camera. His hands rest on his thighs, apart from each other. The camera is level with his chest. The whole chair and the whole person are inside the frame. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 12.119,
+  "usd": 0.101,
+  "at": "2026-12-25T01:48:23.948Z",
+  "kept": false,
+  "why": "Thrown away. The picture looked right, but Clothsy refused it in both poses, with three garments (IMAGE_REJECTED, no reason given). Not retouched and not sent again.",
+  "saved_as": "1600 px high JPEG"
  }
 ]
