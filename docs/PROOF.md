@@ -37,3 +37,13 @@ ok   GET /account with a made-up key: HTTP 401 INVALID_API_KEY in 190 ms (docs s
 ok   POST /tryons with a made-up key: HTTP 401 INVALID_API_KEY in 50 ms (docs say 401 INVALID_API_KEY)
 Result: the API is live and rejects a bad key the way its docs say. Try-on itself is still unproven.
 ```
+
+## 2026-12-24 19:46 PASS command: `node checks/kill-test.mjs`
+Commit: f8e8861
+Exit 0 in 4 s
+```
+striped-shirt: chair 0.0%, hands 0.0%, face 0.0%, rest 0.0%, 1194x1600, whole
+green-trousers: chair 0.0%, hands 1.2%, face 0.0%, rest 0.0%, 1194x1600, whole
+velvet-coat: chair 6.0%, hands 20.2%, face 0.0%, rest 1.0%, 1194x1600, MELTED (hands)
+1 of 3 melted, the line is 2
+```

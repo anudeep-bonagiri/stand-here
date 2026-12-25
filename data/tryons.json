@@ -1,0 +1,41 @@
+[
+ {
+  "person": "ada-seated",
+  "garment": "striped-shirt",
+  "at": "2026-12-25T01:44:10.781Z",
+  "status": "success",
+  "uploadSeconds": 0.583,
+  "seconds": 33.788,
+  "type": "image/jpeg",
+  "bytes": 221875,
+  "file": "public/looks/ada-seated--striped-shirt.jpg",
+  "credits": 1,
+  "creditsLeft": 19
+ },
+ {
+  "person": "ada-seated",
+  "garment": "green-trousers",
+  "at": "2026-12-25T01:44:49.213Z",
+  "status": "success",
+  "uploadSeconds": 0.499,
+  "seconds": 25.398,
+  "type": "image/jpeg",
+  "bytes": 208003,
+  "file": "public/looks/ada-seated--green-trousers.jpg",
+  "credits": 1,
+  "creditsLeft": 18
+ },
+ {
+  "person": "ada-seated",
+  "garment": "velvet-coat",
+  "at": "2026-12-25T01:45:15.832Z",
+  "status": "success",
+  "uploadSeconds": 0.462,
+  "seconds": 16.651,
+  "type": "image/jpeg",
+  "bytes": 219770,
+  "file": "public/looks/ada-seated--velvet-coat.jpg",
+  "credits": 1,
+  "creditsLeft": 17
+ }
+]
