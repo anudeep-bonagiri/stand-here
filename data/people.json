@@ -54,5 +54,31 @@
   "kept": false,
   "why": "Thrown away. The picture looked right, but Clothsy refused it in both poses, with three garments (IMAGE_REJECTED, no reason given). Not retouched and not sent again.",
   "saved_as": "1600 px high JPEG"
+ },
+ {
+  "id": "cora-standing",
+  "file": "public/people/cora-standing.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 6301,
+  "from": null,
+  "prompt": "Full length photograph of an invented woman aged about 62, fair skin with freckles and laugh lines, straight silver hair cut to the jaw, round glasses with thin frames, open friendly look, tall and slim build. She stands facing the camera, weight on both feet, arms relaxed and slightly away from her sides. She wears a plain fitted white crew neck T-shirt with short sleeves, plain straight mid grey trousers to the ankle and plain dark brown flat shoes. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 11.413,
+  "usd": 0.101,
+  "at": "2026-12-25T03:05:46.896Z",
+  "kept": true,
+  "why": "one adult, plainly clothed, hands and chair whole. Clothsy took the upload on 2026-12-24. No try-on has run on this picture yet: it needs 6 credits and 3 are left."
+ },
+ {
+  "id": "cora-seated",
+  "file": "public/people/cora-seated.jpg",
+  "model": "gemini-3.1-flash-image",
+  "seed": 6302,
+  "from": "cora-standing",
+  "prompt": "The same woman, same face, same hair, same glasses, same clothes, same shoes, same room and light. Now she sits upright and at ease in her own folding manual wheelchair: polished silver steel tube frame with a cross brace under the seat, two push handles behind a tall black fabric backrest, two large rear wheels with grey tyres, thin spokes and silver push rims, two small front wheels, and two separate swing away footplates with one shoe on each. No armrests. The chair is turned slightly to the other side, about 25 degrees toward the right of the picture, so both large wheels can be seen, and she looks at the camera. Her hands rest on her thighs, apart from each other. The camera is level with her chest. The whole chair and the whole person are inside the frame. A plain, empty photo studio: one smooth wall and floor in the same matte warm light grey, soft even daylight from the left, a faint natural shadow under the subject. Nothing else in the room. No text, no logo, no pattern. A sharp, natural, unretouched looking studio photograph with true skin texture. The person is invented and must not resemble any known person. Fully and plainly clothed, modest and dignified. Both hands are clearly visible with five natural fingers each. The whole body from the top of the head to the shoes is inside the frame with a little space around it.",
+  "seconds": 11.454,
+  "usd": 0.101,
+  "at": "2026-12-25T03:05:58.405Z",
+  "kept": true,
+  "why": "one adult, plainly clothed, hands and chair whole. Clothsy took the upload on 2026-12-24. No try-on has run on this picture yet: it needs 6 credits and 3 are left."
  }
 ]

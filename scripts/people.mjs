@@ -19,6 +19,14 @@ export const PEOPLE = {
     seed: 4102, from: 'ada-standing',
     prompt: `The same woman, same face, same hair, same clothes, same shoes, same room and light. Now she sits upright and at ease in her own modern manual wheelchair: slim matte black rigid frame, two large rear wheels with thin spokes and push rims, two small front wheels, a low backrest, one footplate with both shoes resting on it. The chair is turned slightly to the side, about 25 degrees, so both large wheels can be seen, and she looks at the camera. Her hands rest on her thighs, apart from each other. The camera is level with her chest. The whole chair and the whole person are inside the frame. ${ROOM} ${RULES}`,
   },
+  'cora-standing': {
+    seed: 6301,
+    prompt: `Full length photograph of an invented woman aged about 62, fair skin with freckles and laugh lines, straight silver hair cut to the jaw, round glasses with thin frames, open friendly look, tall and slim build. She stands facing the camera, weight on both feet, arms relaxed and slightly away from her sides. She wears a plain fitted white crew neck T-shirt with short sleeves, plain straight mid grey trousers to the ankle and plain dark brown flat shoes. ${ROOM} ${RULES}`,
+  },
+  'cora-seated': {
+    seed: 6302, from: 'cora-standing',
+    prompt: `The same woman, same face, same hair, same glasses, same clothes, same shoes, same room and light. Now she sits upright and at ease in her own folding manual wheelchair: polished silver steel tube frame with a cross brace under the seat, two push handles behind a tall black fabric backrest, two large rear wheels with grey tyres, thin spokes and silver push rims, two small front wheels, and two separate swing away footplates with one shoe on each. No armrests. The chair is turned slightly to the other side, about 25 degrees toward the right of the picture, so both large wheels can be seen, and she looks at the camera. Her hands rest on her thighs, apart from each other. The camera is level with her chest. The whole chair and the whole person are inside the frame. ${ROOM} ${RULES}`,
+  },
 };
 
 const LOG = 'data/people.json';
