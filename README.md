@@ -1,6 +1,6 @@
 # Have a Seat
 
-Shops show clothes on people standing up. This shows the same piece on someone sitting in a wheelchair, and what wheelchair users say to check before you buy.
+Shops show clothes on people standing up. This shows the same piece on someone sitting in a wheelchair, and what wheelchair users say to check before you buy. 3.6 million people in the US aged 15 and older used a wheelchair in 2010 ([US Census Bureau](https://www.census.gov/newsroom/facts-for-features/2015/cb15-ff10.html)).
 
 Live: https://anudeepb.tech/hackathon/hackthefashion
 
@@ -76,5 +76,3 @@ npm run score
 ```
 
 The page works without a key. For live try-ons put `CLOTHSY_API_KEY` in `.env.local`. `CREDITS_TO_KEEP=3` holds three try-ons back from visitors.
-
-Built with Claude Code.
