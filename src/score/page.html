@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>score</title>
 <script type="module">
 import { FilesetResolver, ImageSegmenter, PoseLandmarker } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
-import { labOf, changedMap, grow, share, polygonMask, de2000, swatch, compareCloth } from '/src/score/measure.js';
+import { labOf, changedMap, grow, share, polygonMask, de2000, swatch, compareCloth, biggest, bigPatches, ownClothes } from '/src/score/measure.js';
+import { LININGS } from '/src/score/linings.js';
 const H = 800, CLOTHES = 4, HAIR = 1, SKIN = 2, FACE = 3;
 const pic = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no picture at ' + src)); i.src = src; });
 const canvas = (i, w, h, smooth = true) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.imageSmoothingEnabled = smooth; x.drawImage(i, 0, 0, w, h); return c; };
@@ -27,18 +28,20 @@ const classes = (c) => { const r = seg.segment(c), m = r.categoryMask, a = m.get
   r.close(); return out; };
 const only = (a, f) => Uint8Array.from(a, (v, i) => (f(v, i) ? 1 : 0));
 
-// A garment cut out of its museum photo, scaled to about the size it has on the person.
-const railPic = async (id, h = 420) => { const i = await pic(`/public/rail/${id}.webp`), s = h / Math.max(i.width, i.height), c = canvas(i, Math.round(i.width * s), Math.round(i.height * s)); const d = pixels(c); return { c, lab: labOf(d), mask: only(d.data.filter((_, k) => k % 4 === 3), (v) => v > 250) }; };
+// A garment cut out of its museum photo, scaled so it covers as many pixels as it does on the person: small stripes blur the same way in both.
+const railPic = async (id, area = 24000) => { const i = await pic(`/public/rail/${id}.webp`), full = pixels(canvas(i, i.width, i.height)).data; let n = 0; for (let k = 3; k < full.length; k += 4) n += full[k] > 250; const s = Math.sqrt(area / n), c = canvas(i, Math.round(i.width * s), Math.round(i.height * s)); const d = pixels(c), hidden = LININGS[id] && polygonMask(LININGS[id], c.width, c.height); return { c, lab: labOf(d), mask: only(d.data.filter((_, k) => k % 4 === 3), (v, k) => v > 250 && !hidden?.[k]) }; };
 const half = (g, side) => only(g.mask, (v, i) => { const x = i % g.lab.w, y = Math.floor(i / g.lab.w); return v && (side === 'left' ? x < g.lab.w / 2 : side === 'right' ? x >= g.lab.w / 2 : side === 'top' ? y < g.lab.h / 2 : y >= g.lab.h / 2); });
 const redo = async (g, how) => { const o = new OffscreenCanvas(g.c.width, g.c.height), x = o.getContext('2d', { willReadFrequently: true });
   if (how === 'print wiped') { // every pixel moves most of the way to the average colour, light and shade stay
     const [m] = [swatch(g.lab, g.mask).mean]; const lab = new Float32Array(g.lab.lab); for (let i = 0; i < lab.length / 3; i++) { lab[i * 3] = m[0] + (lab[i * 3] - m[0]) * 0.25; lab[i * 3 + 1] = m[1] + (lab[i * 3 + 1] - m[1]) * 0.1; lab[i * 3 + 2] = m[2] + (lab[i * 3 + 2] - m[2]) * 0.1; } return { ...g, lab: { ...g.lab, lab } }; }
+  if (how === 'worn, lit from one side') { x.drawImage(g.c, 0, 0); const d = x.getImageData(0, 0, o.width, o.height); // the falloff and folds of cloth on a body in side light
+    for (let i = 0; i < d.data.length / 4; i++) { const u = (i % o.width) / o.width, v = Math.floor(i / o.width) / o.height, f = (1.12 - 0.5 * u) * (1 + 0.14 * Math.sin(38 * u + 9 * v)); for (let k = 0; k < 3; k++) d.data[i * 4 + k] = Math.min(255, 255 * (d.data[i * 4 + k] / 255) * f); } return { ...g, lab: labOf(d) }; }
   x.filter = { 'dyed another colour': 'hue-rotate(50deg)', faded: 'saturate(0.4) brightness(1.25)', 'dimmer lamp': 'brightness(0.88)', 'warmer lamp': 'sepia(0.12)' }[how]; x.drawImage(g.c, 0, 0); return { ...g, lab: labOf(x.getImageData(0, 0, o.width, o.height)) }; };
 async function controls(item) {
   const g = await railPic(item.cloth), a = swatch(g.lab, g.mask), rows = {};
   rows['top against bottom'] = compareCloth(swatch(g.lab, half(g, 'top')), swatch(g.lab, half(g, 'bottom')));
   rows['left against right'] = compareCloth(swatch(g.lab, half(g, 'left')), swatch(g.lab, half(g, 'right')));
-  for (const how of ['dimmer lamp', 'warmer lamp', 'dyed another colour', 'faded', 'print wiped']) { const o = await redo(g, how); rows[how] = compareCloth(a, swatch(o.lab, o.mask)); }
+  for (const how of ['worn, lit from one side', 'dimmer lamp', 'warmer lamp', 'dyed another colour', 'faded', 'print wiped']) { const o = await redo(g, how); rows[how] = compareCloth(a, swatch(o.lab, o.mask)); }
   for (const other of item.others) { const o = await railPic(other); rows['against ' + other] = compareCloth(a, swatch(o.lab, o.mask)); }
   return { id: item.cloth, rows };
 }
@@ -50,7 +53,9 @@ async function one(item) {
   const bc = canvas(bi, w, H), ac = await (plant[item.plant ?? 'none'])(canvas(ai, w, H), item.at ?? {});
   const B = labOf(pixels(bc)), A = labOf(pixels(ac)), kb = classes(bc), ka = classes(ac);
   const people = pose.detect(bc).landmarks, peopleAfter = pose.detect(ac).landmarks, p = people[0];
-  const cloth = grow(only(kb, (v, i) => v === CLOTHES || ka[i] === CLOTHES), w, H, 4);
+  // The clothes finder sometimes marks a patch of bare wall, so only the largest patch counts as clothes.
+  const wasOn = biggest(only(kb, (v) => v === CLOTHES), w, H), isOn = biggest(only(ka, (v) => v === CLOTHES), w, H);
+  const cloth = grow(only(wasOn, (v, i) => v || isOn[i]), w, H, 4);
   const changed = changedMap(B, A), free = (m) => only(m, (v, i) => v && !cloth[i]);
   const out = { id: item.id, plant: item.plant, size: [ai.width, ai.height], sameShape, people: people.length, peopleAfter: peopleAfter.length };
   out.rest = share(changed, only(cloth, (v) => !v));
@@ -58,7 +63,7 @@ async function one(item) {
   const handAt = (q) => [[15, 17, 19, 21], [16, 18, 20, 22]].map((ids) => { const [wr, pk, ix] = ids.map((n) => [q[n].x * w, q[n].y * H]); return { x: (wr[0] + pk[0] + ix[0]) / 3, y: (wr[1] + pk[1] + ix[1]) / 3, r: 1.5 * Math.hypot(wr[0] - ix[0], wr[1] - ix[1]) }; });
   if (p) { const hs = handAt(p); out.hands = share(changed, free(only(kb, (v, i) => v === SKIN && hs.some((q) => Math.hypot(i % w - q.x, Math.floor(i / w) - q.y) < q.r)))); }
   if (item.garment) { // the piece itself: cloth in the new picture that was not there before
-    const g = await railPic(item.garment), worn = only(changed, (v, i) => v && ka[i] === CLOTHES), s = swatch(A, worn);
+    const came = ownClothes(B, p, w, H), showing = bigPatches(only(changed, (v, i) => v && isOn[i] && came(A, i)), w, H, 250), worn = only(changed, (v, i) => v && isOn[i] && !showing[i]), s = swatch(A, worn), g = await railPic(item.garment, s.pixels);
     out.cloth = { ...compareCloth(swatch(g.lab, g.mask), s), pixels: s.pixels }; item._worn = worn;
   }
   if (item.chair) {

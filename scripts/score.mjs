@@ -12,7 +12,7 @@ const round = (n) => Math.round(n * 10) / 10, rows = [];
 for (const [i, r] of out.entries()) {
   const { g, pose, id } = pairs[i], line = g.plain ? null : printLine(controls.find((c) => c.id === g.id).rows);
   if (r.picture) await writeFile(`${process.argv.at(-1)}/${id}--${g.id}.jpg`, Buffer.from(r.picture, 'base64'));
-  rows.push({ garment: g.id, pose, colour: round(r.cloth.colour), print: g.plain ? null : round(r.cloth.print), printLine: line && round(line), rest: round(r.rest.percent), face: round(r.face.percent), hands: round(r.hands.percent), chair: r.chair ? round(r.chair.percent) : null, seconds: round(runs.find((t) => t.person === id && t.garment === g.id && t.status === 'success').seconds), kept: verdict(r, line) });
+  rows.push({ garment: g.id, pose, colour: round(r.cloth.colour), print: line === null ? null : round(r.cloth.print), printLine: line && round(line), rest: round(r.rest.percent), face: round(r.face.percent), hands: round(r.hands.percent), chair: r.chair ? round(r.chair.percent) : null, seconds: round(runs.find((t) => t.person === id && t.garment === g.id && t.status === 'success').seconds), kept: verdict(r, line) });
 }
 const count = (pose, key) => { const l = rows.filter((r) => r.pose === pose && r.kept[key] !== null); return [l.filter((r) => r.kept[key]).length, l.length]; };
 const median = (pose) => { const s = rows.filter((r) => r.pose === pose).map((r) => r.seconds).sort((a, b) => a - b); return round((s[3] + s[4]) / 2); };

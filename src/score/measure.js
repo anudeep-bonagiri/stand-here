@@ -80,14 +80,14 @@ export function polygonMask(points, w, h) {
 
 // What a piece of cloth looks like: its average colour, and the mix of colours in it.
 // The mix is counted around the average, so a warmer lamp shifts the colour score but not the print score.
-const BIN = 9, SIDE = 25, HALF = 12;
+const BIN = [18, 9, 9], SIDE = 25, HALF = 12; // light counts half, as in the colour score: folds and shadows are not print
 export function swatch({ lab }, mask) {
   const mean = [0, 0, 0]; let n = 0;
   for (let i = 0; i < mask.length; i++) if (mask[i]) { n++; for (let k = 0; k < 3; k++) mean[k] += lab[i * 3 + k]; }
   for (let k = 0; k < 3; k++) mean[k] /= n || 1;
   const mix = new Map();
   for (let i = 0; i < mask.length; i++) if (mask[i]) {
-    const p = [0, 1, 2].map((k) => Math.max(0, Math.min(SIDE - 1.001, (lab[i * 3 + k] - mean[k]) / BIN + HALF))), f = p.map(Math.floor);
+    const p = [0, 1, 2].map((k) => Math.max(0, Math.min(SIDE - 1.001, (lab[i * 3 + k] - mean[k]) / BIN[k] + HALF))), f = p.map(Math.floor);
     for (let c = 0; c < 8; c++) { let w = 1, id = 0; for (let k = 0; k < 3; k++) { const up = (c >> k) & 1, t = p[k] - f[k]; w *= up ? t : 1 - t; id = id * SIDE + f[k] + up; } if (w) mix.set(id, (mix.get(id) ?? 0) + w / n); }
   }
   return { mean, mix, pixels: n };
@@ -95,4 +95,27 @@ export function swatch({ lab }, mask) {
 export function compareCloth(a, b) {
   let same = 0; for (const [id, v] of a.mix) same += Math.min(v, b.mix.get(id) ?? 0);
   return { colour: de2000(a.mean, b.mean, 2), print: 100 * same };
+}
+
+function patches(mask, w, h) {
+  const seen = new Int32Array(w * h), size = [0]; let n = 0;
+  for (let s = 0; s < mask.length; s++) if (mask[s] && !seen[s]) {
+    const todo = [s]; seen[s] = ++n; let c = 0;
+    while (todo.length) { const i = todo.pop(), x = i % w; c++; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < mask.length && mask[j] && !seen[j]) { seen[j] = n; todo.push(j); } }
+    size.push(c);
+  }
+  return { seen, size };
+}
+// Only the largest joined-up patch of a mask, or every patch of at least `least` pixels.
+export function biggest(mask, w, h) { const { seen, size } = patches(mask, w, h), best = size.indexOf(Math.max(...size)); return Uint8Array.from(mask, (v, i) => (v && seen[i] === best ? 1 : 0)); }
+export function bigPatches(mask, w, h, least) { const { seen, size } = patches(mask, w, h); return Uint8Array.from(mask, (v, i) => (v && size[seen[i]] >= least ? 1 : 0)); }
+
+// The clothes she came in: a light T-shirt and dark trousers. When a new shirt is tucked in, or a coat throws a shadow,
+// those show in places that changed without being the new garment. This tells them apart by hue, light and shade.
+export function ownClothes(before, pose, w, h) {
+  const spot = (a, b, t) => { const [p, q] = [a, b].map((ids) => ids.reduce((s, n) => [s[0] + pose[n].x / ids.length, s[1] + pose[n].y / ids.length], [0, 0])); const cx = Math.round((p[0] + (q[0] - p[0]) * t) * w), cy = Math.round((p[1] + (q[1] - p[1]) * t) * h), s = [0, 0, 0]; let n = 0;
+    for (let y = cy - 8; y <= cy + 8; y++) for (let x = cx - 8; x <= cx + 8; x++) { n++; for (let k = 0; k < 3; k++) s[k] += before.lab[(y * w + x) * 3 + k]; } return s.map((v) => v / n); };
+  const shirt = spot([11, 12], [23, 24], 0.45), trousers = spot([23], [25], 0.6);
+  return (p, i) => { const l = p.lab[i * 3], near = (c) => Math.hypot(p.lab[i * 3 + 1] - c[1], p.lab[i * 3 + 2] - c[2]);
+    return (near(shirt) < 5 && l > shirt[0] - 40 && l < shirt[0] + 8) || (near(trousers) < 7 && Math.abs(l - trousers[0]) < 12); };
 }
