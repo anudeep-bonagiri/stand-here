@@ -10,7 +10,7 @@ export default function Results({ at }) {
   return (
     <section className="results" id="wrong">
       <h2>How often is it wrong?</h2>
-      <p className="lead">I measured all 16 pictures. Standing, {WORD[8 - up.colour[0]]} of eight pieces came out off color. Seated, it was {WORD[8 - down.colour[0]]} of eight. The chair stayed whole every time.</p>
+      <p className="lead">I measured all 16 pictures. Standing, the color was off on {WORD[8 - up.colour[0]]} of eight pieces. Seated, it was off on {WORD[8 - down.colour[0]]}. The chair stayed whole every time.</p>
       <table>
         <caption>How far each color moved from the photo of the real piece. Left is better. In the gray part, a different lamp could explain it. Past the line, I call it wrong. The average is {mean('standing')} standing and {mean('seated')} seated.</caption>
         <thead><tr><th scope="col">Piece</th><th scope="col" className="plot"><span className="key"><i className="ring" /> standing</span> <span className="key"><i className="dot" /> seated</span></th><th scope="col">Standing</th><th scope="col">Seated</th></tr></thead>

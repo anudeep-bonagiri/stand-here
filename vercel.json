@@ -33,10 +33,11 @@
     {
       "source": "/hackathon/hackthefashion/api/:p*",
       "destination": "/api/:p*"
-    },
-    {
-      "source": "/people/:p*",
-      "destination": "/hackathon/hackthefashion/people/:p*"
     }
-  ]
+  ],
+  "functions": {
+    "api/tryon.js": {
+      "includeFiles": "public/people/ada-seated.jpg"
+    }
+  }
 }

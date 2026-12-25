@@ -28,7 +28,7 @@ export const NOTES = {
     { check: 'Check the leg length', spot: [0.33, 0.8], said: ['Buy one size larger in inseam because otherwise the pants ride up your ankles when sitting.'], from: 'tips' },
     { check: 'Check the back pockets', spot: [0.62, 0.56], said: ['Remove the pockets of the backside of the jeans. Makes them smoother and reduces risk of pressure sores.'], from: 'tips' }],
   'patchwork-coat': [
-    { check: 'Check for folds under you', spot: [0.56, 0.6], said: ['Pants must have spandex. Creases and folds may be painful and are a pressure injury risk.'], from: 'tips' },
+    { check: 'Check where the hem ends', spot: [0.63, 0.74], said: ['the much-envied cropped trench coat – designed for seated wheelchair users – the perfect length'], from: 'panel' },
     { check: 'Check how it opens', spot: [0.5, 0.42], said: ['Two way zipper jackets and cross body bags worn across the chest, not the back, are reachable quickly.'], from: 'tips' }],
   'suit-jacket': [
     { check: 'Check the sleeves', spot: [0.55, 0.53], said: ["Gauntlets to protect sleeves when they can't be tight, that jacket to a meeting etc."], from: 'tips' },

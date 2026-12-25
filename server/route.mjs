@@ -2,20 +2,19 @@
 // It puts a visitor's garment photo on the made-up seated person. No photo of a person is ever taken in.
 // The Clothsy key lives only here.
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import * as clothsy from './clothsy.mjs';
 
 const MAX_BYTES = 4 * 1024 * 1024; // Clothsy's limit for one picture
-export const PERSON = 'people/ada-seated.jpg';
+const PERSON = 'people/ada-seated.jpg', readPerson = () => readFile(new URL('../public/people/ada-seated.jpg', import.meta.url));
 const fail = (status, code, error) => ({ status, json: { code, error } });
 let person = null, credits = null; // { imageId, expires }, { left, at }
 
 export function forget() { person = null; credits = null; } // for the tests
 
-async function personImage(key, origin, api, get) {
+async function personImage(key, api, read) {
   if (person && person.expires > Date.now()) return person.imageId;
-  const res = await get(`${origin}/${PERSON}`);
-  if (!res.ok) throw new clothsy.ClothsyError(500, 'PERSON_FILE_MISSING', 'The picture of the made-up person did not load');
-  const up = await api.uploadImage(key, Buffer.from(await res.arrayBuffer()), 'image/jpeg');
+  const up = await api.uploadImage(key, await read(), 'image/jpeg');
   person = { imageId: up.id, expires: Date.parse(up.expiresAt) - 60000 };
   return up.id;
 }
@@ -24,7 +23,7 @@ async function creditsLeft(key, api) {
   return credits.left;
 }
 
-export async function handle({ method, query, body, env, origin }, api = clothsy, get = fetch) {
+export async function handle({ method, query, body, env }, api = clothsy, read = readPerson) {
   const key = env.CLOTHSY_API_KEY, keep = Number(env.CREDITS_TO_KEEP ?? 0); // credits held back, for a demo or a recording
   try {
     if (method === 'GET' && !query.id) return { status: 200, json: { open: Boolean(key) && (await creditsLeft(key, api).catch(() => 0)) > keep } };
@@ -40,7 +39,7 @@ export async function handle({ method, query, body, env, origin }, api = clothsy
     const jpeg = body[0] === 0xff && body[1] === 0xd8, png = body[0] === 0x89 && body[1] === 0x50;
     if (!jpeg && !png) return fail(400, 'UNSUPPORTED_IMAGE', 'Send a JPEG or PNG.');
     if ((await creditsLeft(key, api)) <= keep) return fail(402, 'INSUFFICIENT_CREDITS', 'The live try-ons are used up.');
-    const [personId, garment] = await Promise.all([personImage(key, origin, api, get), api.uploadImage(key, body, jpeg ? 'image/jpeg' : 'image/png')]);
+    const [personId, garment] = await Promise.all([personImage(key, api, read), api.uploadImage(key, body, jpeg ? 'image/jpeg' : 'image/png')]);
     // The key comes from the photo itself, so the same photo sent twice is the same try-on and is paid for once.
     const started = await api.startTryon(key, { person: { imageId: personId }, garment: { imageId: garment.id }, idempotencyKey: createHash('sha256').update(PERSON).update(body).digest('hex').slice(0, 40) });
     credits = null;
@@ -75,6 +74,6 @@ export async function nodeHandler(req, res) {
     if (Buffer.isBuffer(req.body)) body = req.body;
     else { const chunks = []; let n = 0; for await (const c of req) { n += c.length; if (n > MAX_BYTES + 1024) return send(413, { code: 'IMAGE_TOO_LARGE', error: 'The photo is over 4 MB.' }); chunks.push(c); } body = Buffer.concat(chunks); }
   }
-  const out = await handle({ method: req.method, query: Object.fromEntries(url.searchParams), body, env: process.env, origin: `${req.headers['x-forwarded-proto'] ?? 'http'}://${req.headers.host}` });
+  const out = await handle({ method: req.method, query: Object.fromEntries(url.searchParams), body, env: process.env });
   send(out.status, out.json);
 }

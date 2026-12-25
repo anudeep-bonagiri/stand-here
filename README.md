@@ -6,7 +6,7 @@ Live: https://anudeepb.tech/hackathon/hackthefashion
 
 ![She sits down and the same shirt is shown on her in a wheelchair](docs/media/sit-down.gif)
 
-Made for HackTheFashion Global'26, in the track Fashion for Everyone. It replaces an earlier idea in this repo, Stand Here. Everything here was made between December 23 and 25, 2026.
+Made for HackTheFashion Global'26, in the track Fashion for Everyone. It replaces an earlier idea in this repo, Stand Here. Everything here was made on December 23 and 24, 2026.
 
 ## What it does
 
@@ -21,7 +21,7 @@ Made for HackTheFashion Global'26, in the track Fashion for Everyone. It replace
 
 - `scripts/tryon.mjs` uploads both photos, starts the try-on with a title, checks every 2.5 seconds and copies the result at once, because the link dies after 24 hours. The idempotency key is a hash of the two files, so the same pair is never paid for twice.
 - `server/route.mjs` is the live route. The key stays on the server. It asks Clothsy for the balance first and closes itself at zero.
-- Results are kept byte for byte, so the AI label Clothsy writes into each file is still there. `npm run check:tryons` looks for it.
+- The pictures are kept byte for byte, so the AI label Clothsy writes into each file is still there. `npm run check:tryons` looks for it.
 - Half of the 16 saved try-ons took under 25.4 seconds. The fastest took 15.8, the slowest 33.8.
 
 ## How often is it wrong?
