@@ -12,11 +12,13 @@
     "check:people": "node checks/people.mjs",
     "check:tryons": "node checks/tryons.mjs",
     "check:score": "node checks/score.mjs",
-    "score": "node scripts/score.mjs"
+    "score": "node scripts/score.mjs",
+    "check:quotes": "node checks/quotes.mjs",
+    "check:page": "node checks/page.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@mediapipe/tasks-vision": "^0.10.14",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
@@ -24,5 +26,6 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
     "vite": "^5.4.0"
-  }
+  },
+  "license": "MIT"
 }

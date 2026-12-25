@@ -35,8 +35,8 @@
       "destination": "/api/:p*"
     },
     {
-      "source": "/garments/:p*",
-      "destination": "/hackathon/hackthefashion/garments/:p*"
+      "source": "/people/:p*",
+      "destination": "/hackathon/hackthefashion/people/:p*"
     }
   ]
 }

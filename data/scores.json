@@ -6,6 +6,13 @@
   "face": 2,
   "rest": 2
  },
+ "planted": [
+  108,
+  108
+ ],
+ "median": 25.4,
+ "fastest": 15.8,
+ "slowest": 33.8,
  "summary": {
   "standing": {
    "colour": [

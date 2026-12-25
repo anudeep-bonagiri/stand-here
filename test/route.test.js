@@ -1,51 +1,38 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../server/route.mjs';
-import { GARMENTS } from '../src/garments.js';
+import { handle, makeLimiter, forget } from '../server/route.mjs';
+import { ClothsyError } from '../server/clothsy.mjs';
 
-const base = { origin: 'http://localhost', body: Buffer.from([0xff, 0xd8, 0xff]) };
-const post = (query, env = { CLOTHSY_API_KEY: 'test-key' }, body = base.body) =>
-  handle({ method: 'POST', query: { consent: '1', key: 'abcd1234', garment: 'top', ...query }, env, origin: base.origin, body },
-    { getTryon: async () => { throw new Error('must not be called'); } });
+const jpeg = Buffer.from([0xff, 0xd8, 1, 2, 3]), env = { CLOTHSY_API_KEY: 'k' }, origin = 'http://x';
+const get = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+function api({ credits = 5, ...more } = {}) {
+  const calls = [];
+  return { calls, account: async () => ({ credits }), uploadImage: async () => { calls.push('upload'); return { id: `img${calls.length}`, expiresAt: new Date(Date.now() + 86400000).toISOString() }; }, startTryon: async (_, a) => { calls.push(a); return { id: 't1' }; }, getTryon: async () => ({ status: 'success', resultUrl: 'https://r/x.jpg' }), ...more };
+}
+const post = (over, a = api()) => handle({ method: 'POST', query: { agree: '1' }, body: jpeg, env, origin, ...over }, a, get);
+test.beforeEach(() => forget());
 
-test('with no key the route says not connected and calls nothing', async () => {
-  const health = await handle({ method: 'GET', query: {}, env: {}, origin: base.origin });
-  assert.equal(health.json.connected, false);
-  const r = await post({}, {});
-  assert.equal(r.status, 503);
-  assert.equal(r.json.code, 'NOT_CONNECTED');
+test('open only with a key and a credit left', async () => {
+  const ask = (e, a) => { forget(); return handle({ method: 'GET', query: {}, env: e, origin }, a, get).then((r) => r.json.open); };
+  assert.equal(await ask({}, api()), false);
+  assert.equal(await ask(env, api({ credits: 0 })), false);
+  assert.equal(await ask(env, api({ credits: 1 })), true);
+  assert.equal(await ask({ ...env, CREDITS_TO_KEEP: '3' }, api({ credits: 3 })), false);
+  assert.equal(await ask(env, api({ account: async () => { throw new ClothsyError(503, 'UNAVAILABLE', 'x'); } })), false);
 });
-
-test('health lists only garments that have a photo', async () => {
-  const r = await handle({ method: 'GET', query: {}, env: { CLOTHSY_API_KEY: 'k' }, origin: base.origin });
-  assert.equal(r.json.connected, true);
-  assert.deepEqual(r.json.garmentsWithPhotos, GARMENTS.filter((g) => g.file).map((g) => g.id));
+test('starts a try-on on the made-up seated person', async () => { const a = api(), r = await post({}, a); assert.equal(r.status, 202); assert.equal(r.json.id, 't1'); assert.ok(a.calls.at(-1).person.imageId && a.calls.at(-1).garment.imageId); });
+test('the same photo gets the same key, another photo another key', async () => {
+  const a = api(); await post({}, a); await post({}, a); await post({ body: Buffer.from([0xff, 0xd8, 9]) }, a);
+  const [x, y, z] = a.calls.filter((c) => c.idempotencyKey).map((c) => c.idempotencyKey); assert.equal(x, y); assert.notEqual(x, z); assert.match(x, /^[a-f0-9]{40}$/);
 });
-
-test('no consent is refused before anything is uploaded', async () => {
-  const r = await post({ consent: '0' });
-  assert.deepEqual([r.status, r.json.code], [403, 'CONSENT_REQUIRED']);
+test('the person is uploaded once and used again', async () => { const a = api(); await post({}, a); await post({}, a); assert.equal(a.calls.filter((c) => c === 'upload').length, 3); });
+test('no tick, no photo, too big, not a picture: nothing is sent', async () => {
+  for (const [over, status] of [[{ query: {} }, 403], [{ body: Buffer.alloc(0) }, 400], [{ body: Buffer.alloc(4 * 1024 * 1024 + 1) }, 413], [{ body: Buffer.from('<html>') }, 400]]) { const a = api(); assert.equal((await post(over, a)).status, status); assert.equal(a.calls.length, 0); }
 });
-
-test('a bad idempotency key is refused', async () => {
-  const r = await post({ key: 'short' });
-  assert.deepEqual([r.status, r.json.code], [400, 'MISSING_IDEMPOTENCY_KEY']);
+test('out of credits: refused before anything is uploaded', async () => { const a = api({ credits: 0 }), r = await post({}, a); assert.equal(r.status, 402); assert.equal(a.calls.length, 0); });
+test('a refusal by Clothsy is passed on as it is, without the key', async () => {
+  const r = await post({ env: { CLOTHSY_API_KEY: 'secret-key' } }, api({ startTryon: async () => { throw new ClothsyError(422, 'GARMENT_REJECTED', 'no'); } }));
+  assert.equal(r.status, 422); assert.equal(r.json.code, 'GARMENT_REJECTED'); assert.ok(!JSON.stringify(r).includes('secret-key'));
 });
-
-test('an unknown garment is refused', async () => {
-  const r = await post({ garment: 'hat' });
-  assert.deepEqual([r.status, r.json.code], [400, 'UNKNOWN_GARMENT']);
-});
-
-test('a garment with no photo yet says so', async (t) => {
-  GARMENTS.push({ id: 'no-photo', title: 'No photo', kind: 'top', file: null });
-  t.after(() => GARMENTS.pop());
-  const r = await post({ garment: 'no-photo' });
-  assert.deepEqual([r.status, r.json.code], [503, 'NO_GARMENT_PHOTO']);
-});
-
-test('polling passes status through and never leaks other fields', async () => {
-  const api = { getTryon: async (key, id) => ({ id, status: 'pending', resultUrl: null, secret: 'x' }) };
-  const r = await handle({ method: 'GET', query: { id: 'abc' }, env: { CLOTHSY_API_KEY: 'k' }, origin: base.origin }, api);
-  assert.deepEqual(r.json, { id: 'abc', status: 'pending', resultUrl: null, message: undefined });
-});
+test('an unexpected error says nothing about itself', async () => { const r = await post({}, api({ startTryon: async () => { throw new Error('secret detail'); } })); assert.equal(r.status, 500); assert.ok(!JSON.stringify(r).includes('secret detail')); });
+test('two tries in ten minutes, then a third is refused', () => { const ok = makeLimiter(2); assert.ok(ok('a', 0)); assert.ok(ok('a', 1)); assert.ok(!ok('a', 2)); assert.ok(ok('b', 2)); assert.ok(ok('a', 700000)); });

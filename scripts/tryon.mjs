@@ -21,7 +21,7 @@ for (const pair of process.argv.slice(2)) {
   if (await have(file)) { console.log(`${pair}: already saved, nothing spent`); continue; }
   const log = await read(LOG), spent = log.reduce((s, r) => s + r.credits, 0);
   if (spent >= MOST) { console.log(`${pair}: stopped, ${spent} of ${MOST} credits are spent`); break; }
-  const [who, what] = await Promise.all([readFile(`public/people/${person}.jpg`), readFile(`public/garments/${garment.file}`)]);
+  const [who, what] = await Promise.all([readFile(`public/people/${person}.jpg`), readFile(`data/garments/${garment.file}`)]);
   const idem = createHash('sha256').update(who).update(what).update(garment.title).digest('hex').slice(0, 40);
   const row = { person, garment: gid, at: new Date().toISOString() }, before = (await account(key)).credits;
   try {

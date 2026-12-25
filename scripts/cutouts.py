@@ -2,9 +2,9 @@
 #   python3 scripts/cutouts.py
 import cv2, numpy as np, os
 from PIL import Image
-os.makedirs("public/rail", exist_ok=True)
-for f in sorted(os.listdir("public/garments")):
-    im = cv2.imread("public/garments/" + f); s = 900 / max(im.shape[:2]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+os.makedirs("public/rail", exist_ok=True); os.makedirs("data/cutouts", exist_ok=True)
+for f in sorted(os.listdir("data/garments")):
+    im = cv2.imread("data/garments/" + f); s = 900 / max(im.shape[:2]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
     h, w = im.shape[:2]; lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
     # The backdrop is plain: fit its slow change of light from the edges, then keep what differs from it.
     e = max(6, int(0.02 * min(h, w))); edge = np.zeros((h, w), bool); edge[:e] = edge[-e:] = True; edge[:, :e] = edge[:, -e:] = True
@@ -23,4 +23,5 @@ for f in sorted(os.listdir("public/garments")):
     a = cv2.GaussianBlur(cv2.erode(fg, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.8)
     ys, xs = np.where(a > 0.02); box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
     out = np.dstack([cv2.cvtColor(im, cv2.COLOR_BGR2RGB), (a * 255).astype(np.uint8)])[box]
-    Image.fromarray(out, "RGBA").save("public/rail/" + f.replace(".jpg", ".webp"), quality=86, method=6); print(f, out.shape[:2], f"{fg.mean():.2f} of the photo")
+    cut = Image.fromarray(out, "RGBA"); cut.save("data/cutouts/" + f.replace(".jpg", ".webp"), quality=86, method=6)  # full size, for the score
+    cut.thumbnail((440, 440)); cut.save("public/rail/" + f.replace(".jpg", ".webp"), quality=82, method=6)  # small, for the page; print(f, out.shape[:2], f"{fg.mean():.2f} of the photo")

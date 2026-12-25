@@ -1,14 +1,13 @@
-# Design template: Floor Marks
+# Design
 
-He picked this one. It wins over general design rules.
+World: the photo studio where a shop shoots its clothes. One plain wall, one floor, daylight from the left, a steel clothes rail.
 
-- World: The taped square and two footprints on a shop or studio floor that tell you where to stand for the photo.
-- Paper: #E3C9A0
-- Ink: #231A12
-- Accent: #1546C0. Its one job: The tape marks on the floor, which fill in solid the moment the pose passes.
-- Type: Switzer, one family. Sentence case.
-- Scene: The whole screen is a wooden shop floor seen from straight above, with a blue tape square, two taped footprints and a pair of shoes standing too close to the camera. The visitor drags the shoes back onto the marks, the tape fills in, the shutter fires by itself and the timer runs to the try-on. This is the whole first screen, and it is played with.
-- The sketch he saw when he picked it: sketch_svg in docs/look.json. Go further than the sketch.
-- First screen: "The shutter waits until you stand right." / Drag the shoes back onto the tape. The camera does the rest. / button "Step on"
-- Mascot: Stilt, in media/mascot.svg. A heron stands dead still on its spot and only strikes when the fish is lined up, the way this camera only fires when the pose will work.
-- The groups eyes, mouth and limb in the SVG are there to animate. The mascot reacts to what the product senses or does, never for decoration.
+- The first screen is the photo itself. The wall and floor carry on past its edges, from strips of the photo's own edge pixels (`scripts/room.py`), so there is no frame and no card.
+- The rail holds the eight real pieces, cut out of their museum photos. The one she has on is missing from its hanger.
+- One button, round, on the floor in front of her: Sit down. She sits, the headline changes, and on a wide screen the rail comes down to a height she can reach. That is the one piece of motion.
+- The button takes its color from the piece she is wearing. The page has no other accent, except the pass line in the results.
+- Type: EB Garamond for what is said, Familjen Grotesk for what you press or measure.
+- Every picture of her says "Made-up person. AI-generated try-on." Under the first one it also says how long it took.
+- "This shows the look, not the fit." is always next to the piece.
+- Two close-ups of the seated picture show the place each quote is about.
+- The results are a table with a small dot plot in it: ring for standing, dot for seated, one line for wrong.

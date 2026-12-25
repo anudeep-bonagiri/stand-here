@@ -1,48 +1,79 @@
-# Stand Here
+# Have a Seat
 
-For online shoppers: a camera that takes your try-on photo only when it will work, then shows it faster.
+Shops show clothes on people standing up. This shows the same piece on someone sitting in a wheelchair, and what wheelchair users say to check before you buy.
 
-Stand Here is the photo step in front of a Clothsy try-on. Clothsy is the AI try-on service that makes the picture. Track: Try-On Commerce.
+Live: https://anudeepb.tech/hackathon/hackthefashion
 
-## What runs today
+![She sits down and the same shirt is shown on her in a wheelchair](docs/media/sit-down.gif)
 
-- The gate. Plain code in `src/gate/checks.js` reads pose points and camera pixels and decides: exactly one person, the body area this garment covers is in frame, arms clear of the torso, light even. It returns one instruction at a time, such as "Uncross your arms".
-- The auto shutter. It fires once the gate has stayed green for 0.9 seconds.
-- One screen. Pick a piece, tick consent, start the camera. The outline is dashed black with the instruction, turns solid green, and the photo is taken by itself and shrunk to 1600 px on the device. Before the camera starts, a line figure acts out the first instruction and the same gate code reads the drawing.
-- A server route, `/api/tryon`, that uploads the photo to Clothsy, starts the try-on and polls it. The key stays on the server.
+Made for HackTheFashion Global'26, in the track Fashion for Everyone. It replaces an earlier idea in this repo, Stand Here. Everything here was made between December 23 and 25, 2026.
 
-## What does not run yet
+## What it does
 
-- No try-on has been made. There is no Clothsy key on the server yet, so the screen says "not connected" and sends nothing.
-- The shop has three pieces. The photos are CC0, from the Smithsonian National Museum of African American History and Culture. Links are in `src/garments.js`.
-- The camera screen has not been run on a phone yet.
-- The gate limits are starting values. They have not been tested against Clothsy results.
-- The proof sheet on the page is empty. Its ten pairs are in `src/proof.js` and every frame says "not shot yet" until a real run fills it.
-- No copy of results to storage, no background try-ons.
+- Pick one of eight pieces from the rail. Press Sit down. The same piece, on the same person, seated.
+- Beside it, two things wheelchair users themselves say to check on that kind of piece, word for word, each linked to the page it came from.
+- It says "This shows the look, not the fit" next to every piece. A generated picture cannot tell you if a waistband gapes.
+- If the server has try-ons left, a last hanger called Yours takes a photo of your own garment and puts it on her. When they run out, the hanger is gone.
+
+## How Clothsy is used
+
+[Clothsy](https://clothsyai.fabricvton.com/docs/api) makes every picture on the page: 8 pieces, each standing and seated.
+
+- `scripts/tryon.mjs` uploads both photos, starts the try-on with a title, checks every 2.5 seconds and copies the result at once, because the link dies after 24 hours. The idempotency key is a hash of the two files, so the same pair is never paid for twice.
+- `server/route.mjs` is the live route. The key stays on the server. It asks Clothsy for the balance first and closes itself at zero.
+- Results are kept byte for byte, so the AI label Clothsy writes into each file is still there. `npm run check:tryons` looks for it.
+- Half of the 16 saved try-ons took under 25.4 seconds. The fastest took 15.8, the slowest 33.8.
+
+## How often is it wrong?
+
+`npm run score` measures all 16 pictures and spends nothing. The rows are in `data/scores.json`.
+
+|  | Standing | Seated |
+|---|---|---|
+| Color kept | 6 of 8 | 4 of 8 |
+| Average color difference (CIEDE2000, lightness counted half) | 3.7 | 4.7 |
+| Print kept | 1 of 4 | 2 of 4 |
+| Face, hands, chair and room the same | 6 of 8 | 7 of 8 |
+| All of it | 3 of 8 | 3 of 8 |
+| Median seconds | 21.5 | 22.0 |
+
+What it got wrong:
+
+- The yellow dress ends at the knee standing and near the ankle seated. Do not trust length.
+- The patchwork coat has made-up patches below the waist when seated.
+- The green trousers came out bluer seated.
+- One hand came back darker, with the yellow dress, standing.
+- Clothsy refused a second made-up adult, a man of about 57, six times in two poses with `IMAGE_REJECTED` and no reason. I did not retouch him or try again. So this is one person and one chair.
+
+How it measures:
+
+- The garment is what changed inside the clothes, compared with its museum photo by average color and by its mix of colors.
+- Everything outside the clothes is compared with the picture before, pixel by pixel, with 2 pixels of slack.
+- The pass lines were set on planted damage before any result was measured. It calls 108 of 108 planted cases right: `npm run check:score`.
+- I changed the measure twice after seeing results. At first it counted trousers the shirt had uncovered as part of the shirt, and it was too harsh on folds and shadows. The color line stayed at 5. The print line is set by a rule that changed with it.
+
+Where the measure is wrong: it took a fur cuff for a hand twice, it says the shirt and the vest lost their stripes when you can see them, and it passed the made-up patches. `data/eye.json` has a second look at all 16, done by Claude Code. No person has marked them yet.
+
+The first test, with its pass and fail numbers written down before it ran, is in `docs/KILL_TEST.md`.
+
+## The person, the clothes and the words
+
+- **Nobody in the pictures exists.** She was made with `gemini-3.1-flash-image`. Prompt, seed and model for every try, thrown-away ones too, are in `data/people.json`. She is labeled "made-up person" everywhere.
+- **No wheelchair user has tested this.** The quotes are from people who wrote or spoke in public. `npm run check:quotes` opens the three pages and checks every word.
+- **The clothes** are CC0 photos from the Smithsonian National Museum of African American History and Culture. Links are in `src/garments.js`. I painted over the maker's labels in the neck of the denim jacket and the suit jacket.
+- **Your garment photo**, if you use Yours, is shrunk on your device, checked there for a face, and refused if it has one. Then it goes to Clothsy, which [keeps it and the result for 90 days and trains its AI on them](https://clothsyai.fabricvton.com/tos). The page says so before you choose a photo. This project does not store it.
 
 ## Run it
 
-Needs Node 20 or later.
+Needs Node 20 or later and Google Chrome for the checks.
 
 ```
 npm install
-npm test
 npm run dev
+npm test
+npm run score
 ```
 
-`npm run dev` prints a local address. Open it in a browser on the same computer and allow the camera.
+The page works without a key. For live try-ons put `CLOTHSY_API_KEY` in `.env.local`. `CREDITS_TO_KEEP=3` holds three try-ons back from visitors.
 
-To connect Clothsy, put `CLOTHSY_API_KEY` in `.env.local` and add garment photos to `public/garments/`, then set each `file` in `src/garments.js`.
-
-## Checks you can run
-
-- `npm test` runs the tests for the gate and the server route.
-- `npm run spike:pose` loads the real pose model in headless Chrome and runs the gate on public test photos. No camera.
-- `npm run spike:reach` checks that the Clothsy API is live. No key, no try-on.
-- `npm run spike -- good.jpg bad.jpg garment.jpg "Title"` runs two real try-ons and times them. Needs the key and uses up to 2 credits.
-
-Recorded runs are in `docs/PROOF.md`.
-
-## Photos of people
-
-Only photos of adults who agreed. The screen will not start the camera until the consent box is ticked, and the server refuses a request without it.
+Built with Claude Code.

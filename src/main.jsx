@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/dm-mono/400.css';
+import '@fontsource-variable/eb-garamond';
+import '@fontsource-variable/familjen-grotesk';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(<App />);
