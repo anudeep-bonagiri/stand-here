@@ -14,7 +14,12 @@
     "check:score": "node checks/score.mjs",
     "score": "node scripts/score.mjs",
     "check:quotes": "node checks/quotes.mjs",
-    "check:page": "node checks/page.mjs"
+    "check:page": "node checks/page.mjs",
+    "check:core": "node checks/core.mjs",
+    "check:demo": "node checks/demo.mjs",
+    "check:edges": "node checks/edges.mjs",
+    "check:numbers": "node checks/numbers.mjs",
+    "check:stranger": "node checks/stranger.mjs"
   },
   "dependencies": {
     "@fontsource-variable/eb-garamond": "^5.3.1",
