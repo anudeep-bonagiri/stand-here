@@ -1,0 +1,29 @@
+{
+ "by": "Claude Code, looking at every picture at full size on 2026-12-24. The entrant has not marked them himself yet.",
+ "marks": {
+  "striped-shirt": {
+   "standing": { "colour": true, "print": true, "rest": true, "note": "One side of the shirt is tucked in and the other hangs out." },
+   "seated": { "colour": true, "print": true, "rest": true, "note": "The shirt is drawn tucked in. Nobody asked for that." } },
+  "velvet-coat": {
+   "standing": { "colour": true, "print": true, "rest": true, "note": "Fur and velvet both hold. The coat is worn open." },
+   "seated": { "colour": true, "print": true, "rest": true, "note": "Fur and velvet both hold. The hem hangs beside the wheel." } },
+  "denim-jacket": {
+   "standing": { "colour": true, "print": null, "rest": true, "note": "Pockets, seams and buttons are all there." },
+   "seated": { "colour": true, "print": null, "rest": true, "note": "Pockets, seams and buttons are all there." } },
+  "yellow-dress": {
+   "standing": { "colour": true, "print": null, "rest": false, "note": "One hand came back darker than it was." },
+   "seated": { "colour": true, "print": null, "rest": true, "note": "The skirt ends at her knees standing and near her ankles here. It is the same dress." } },
+  "striped-vest": {
+   "standing": { "colour": true, "print": true, "rest": true, "note": "Buttons were added on the buttonhole side, and a loose thread was drawn as a long string." },
+   "seated": { "colour": true, "print": true, "rest": true, "note": "The loose thread now hangs down to the wheel." } },
+  "green-trousers": {
+   "standing": { "colour": true, "print": true, "rest": true, "note": "The faint check is there." },
+   "seated": { "colour": false, "print": true, "rest": true, "note": "Bluer than the photo, with a small grey patch at the hip that belongs to nothing." } },
+  "patchwork-coat": {
+   "standing": { "colour": true, "print": true, "rest": true, "note": "The patches follow the photo closely, a little brighter." },
+   "seated": { "colour": true, "print": false, "rest": true, "note": "Below the waist the patches were made up, larger than the real ones. The coat hangs over the front of the wheel." } },
+  "suit-jacket": {
+   "standing": { "colour": true, "print": null, "rest": true, "note": "Lighter than the photo, still the same beige." },
+   "seated": { "colour": true, "print": null, "rest": true, "note": "Four cuff buttons in a row became a cluster of seven." } }
+ }
+}

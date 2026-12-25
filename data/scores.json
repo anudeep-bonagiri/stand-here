@@ -9,19 +9,19 @@
  "summary": {
   "standing": {
    "colour": [
-    7,
+    6,
     8
    ],
    "print": [
     1,
-    5
+    4
    ],
    "rest": [
     6,
     8
    ],
    "all": [
-    2,
+    3,
     8
    ],
    "medianSeconds": 21.5
@@ -33,7 +33,7 @@
    ],
    "print": [
     2,
-    5
+    4
    ],
    "rest": [
     7,
@@ -50,16 +50,16 @@
   {
    "garment": "striped-shirt",
    "pose": "standing",
-   "colour": 4.9,
-   "print": 36.2,
-   "printLine": 55.8,
+   "colour": 5,
+   "print": 50.8,
+   "printLine": 54.5,
    "rest": 0,
    "face": 0,
    "hands": 0,
    "chair": null,
    "seconds": 16.1,
    "kept": {
-    "colour": true,
+    "colour": false,
     "print": false,
     "rest": true,
     "all": false
@@ -68,9 +68,9 @@
   {
    "garment": "striped-shirt",
    "pose": "seated",
-   "colour": 5.1,
-   "print": 40.7,
-   "printLine": 55.8,
+   "colour": 5.3,
+   "print": 53,
+   "printLine": 54.5,
    "rest": 0,
    "face": 0,
    "hands": 0,
@@ -87,8 +87,8 @@
    "garment": "velvet-coat",
    "pose": "standing",
    "colour": 2.5,
-   "print": 43.1,
-   "printLine": 57.6,
+   "print": 51,
+   "printLine": 58.5,
    "rest": 1,
    "face": 0.7,
    "hands": 31.4,
@@ -105,8 +105,8 @@
    "garment": "velvet-coat",
    "pose": "seated",
    "colour": 1.1,
-   "print": 67.3,
-   "printLine": 57.6,
+   "print": 67.5,
+   "printLine": 58.5,
    "rest": 1,
    "face": 0,
    "hands": 19.8,
@@ -122,7 +122,7 @@
   {
    "garment": "denim-jacket",
    "pose": "standing",
-   "colour": 4.3,
+   "colour": 4,
    "print": null,
    "printLine": null,
    "rest": 0,
@@ -140,7 +140,7 @@
   {
    "garment": "denim-jacket",
    "pose": "seated",
-   "colour": 4.2,
+   "colour": 4,
    "print": null,
    "printLine": null,
    "rest": 0,
@@ -158,7 +158,7 @@
   {
    "garment": "yellow-dress",
    "pose": "standing",
-   "colour": 4,
+   "colour": 3.9,
    "print": null,
    "printLine": null,
    "rest": 0.2,
@@ -176,7 +176,7 @@
   {
    "garment": "yellow-dress",
    "pose": "seated",
-   "colour": 4.5,
+   "colour": 4.6,
    "print": null,
    "printLine": null,
    "rest": 0.1,
@@ -194,9 +194,9 @@
   {
    "garment": "striped-vest",
    "pose": "standing",
-   "colour": 3,
-   "print": 38.2,
-   "printLine": 67.7,
+   "colour": 3.1,
+   "print": 43.9,
+   "printLine": 62.5,
    "rest": 0.2,
    "face": 0,
    "hands": 2.4,
@@ -212,9 +212,9 @@
   {
    "garment": "striped-vest",
    "pose": "seated",
-   "colour": 5.7,
-   "print": 26.7,
-   "printLine": 67.7,
+   "colour": 5.8,
+   "print": 33.6,
+   "printLine": 62.5,
    "rest": 0,
    "face": 0,
    "hands": 0,
@@ -230,9 +230,9 @@
   {
    "garment": "green-trousers",
    "pose": "standing",
-   "colour": 3,
-   "print": 45.1,
-   "printLine": 77.2,
+   "colour": 2.6,
+   "print": null,
+   "printLine": null,
    "rest": 0,
    "face": 0,
    "hands": 0.9,
@@ -240,17 +240,17 @@
    "seconds": 16,
    "kept": {
     "colour": true,
-    "print": false,
+    "print": null,
     "rest": true,
-    "all": false
+    "all": true
    }
   },
   {
    "garment": "green-trousers",
    "pose": "seated",
-   "colour": 7,
-   "print": 59.1,
-   "printLine": 77.2,
+   "colour": 6.9,
+   "print": null,
+   "printLine": null,
    "rest": 0,
    "face": 0,
    "hands": 1.2,
@@ -258,7 +258,7 @@
    "seconds": 25.4,
    "kept": {
     "colour": false,
-    "print": false,
+    "print": null,
     "rest": true,
     "all": false
    }
@@ -267,8 +267,8 @@
    "garment": "patchwork-coat",
    "pose": "standing",
    "colour": 5.1,
-   "print": 57.4,
-   "printLine": 37.1,
+   "print": 61.5,
+   "printLine": 44.7,
    "rest": 0,
    "face": 0,
    "hands": 3.2,
@@ -284,9 +284,9 @@
   {
    "garment": "patchwork-coat",
    "pose": "seated",
-   "colour": 6,
-   "print": 57.9,
-   "printLine": 37.1,
+   "colour": 5.9,
+   "print": 64,
+   "printLine": 44.7,
    "rest": 0.4,
    "face": 0,
    "hands": 0.1,
@@ -302,7 +302,7 @@
   {
    "garment": "suit-jacket",
    "pose": "standing",
-   "colour": 3.1,
+   "colour": 3.2,
    "print": null,
    "printLine": null,
    "rest": 0,
