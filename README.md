@@ -53,7 +53,7 @@ How it measures:
 - The pass lines were set on planted damage before any result was measured. It calls 108 of 108 planted cases right: `npm run check:score`.
 - I changed the measure twice after seeing results. At first it counted trousers the shirt had uncovered as part of the shirt, and it was too harsh on folds and shadows. The color line stayed at 5. The print line is set by a rule that changed with it.
 
-Where the measure is wrong: it took a fur cuff for a hand twice, it says the shirt and the vest lost their stripes when you can see them, and it passed the made-up patches. `data/eye.json` has a second look at all 16, done by Claude Code. No person has marked them yet.
+Where the measure is wrong: it took a fur cuff for a hand twice, it says the shirt and the vest lost their stripes when you can see them, and it passed the made-up patches. `data/eye.json` has a second look at all 16, done by an AI model. No person has marked them yet.
 
 The first test, with its pass and fail numbers written down before it ran, is in `docs/KILL_TEST.md`.
 
